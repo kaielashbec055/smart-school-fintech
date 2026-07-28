@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SmartFee – Seed Firebase Database</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #090d16; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    h1 { font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    p { color: #94a3b8; font-size: 14px; margin-bottom: 32px; }
+    button { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; padding: 14px 32px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 28px; transition: opacity 0.2s; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #log { width: 100%; max-width: 680px; background: #0d1322; border: 1px solid #1e293b; border-radius: 14px; padding: 20px; font-family: monospace; font-size: 13px; line-height: 1.8; max-height: 500px; overflow-y: auto; }
+    .ok   { color: #34d399; }
+    .err  { color: #f87171; }
+    .info { color: #818cf8; }
+    .done { color: #fbbf24; font-weight: bold; font-size: 15px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>🔥 SmartFee – Firebase Database Seeder</h1>
+<p>Click the button to write all dummy data into your Firestore database.</p>
+<button id="seedBtn" onclick="runSeed()">Seed All Data to Firebase</button>
+<div id="log"><span class="info">Ready. Click the button above to start...</span></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB5NmkPVUvXeTr1WXytsfzahQIQheRWM5k",
+    authDomain: "school-ba3ce.firebaseapp.com",
+    projectId: "school-ba3ce",
+    storageBucket: "school-ba3ce.firebasestorage.app",
+    messagingSenderId: "594924945907",
+    appId: "1:594924945907:web:787048acce039062d1d286"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const students = [
+    { id:'STU-1001', name:'Aarav Malhotra', rollNo:'10A-01', class:'Class 10-A', parentName:'Vikram Malhotra', parentEmail:'parent@smartfee.ai', parentPhone:'+91 98765 43210', avatar:'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80', totalFee:85000, paidFee:65000, pendingFee:20000, scholarship:5000, status:'Partial', aiDefaulterRisk:'Low', riskScore:18, riskFactors:['Timely payment history','Scholarship beneficiary'], lastPaymentDate:'2026-07-15', transportRoute:'Route #4 - Green Park' },
+    { id:'STU-1002', name:'Ananya Deshmukh', rollNo:'10A-02', class:'Class 10-A', parentName:'Suresh Deshmukh', parentEmail:'suresh.d@gmail.com', parentPhone:'+91 98220 11223', avatar:'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80', totalFee:85000, paidFee:85000, pendingFee:0, scholarship:0, status:'Paid', aiDefaulterRisk:'Low', riskScore:4, riskFactors:['100% on-time payments'], lastPaymentDate:'2026-07-10', transportRoute:'None' },
+    { id:'STU-1003', name:'Rohan Gupta', rollNo:'10B-08', class:'Class 10-B', parentName:'Amit Gupta', parentEmail:'amit.gupta@yahoo.com', parentPhone:'+91 97112 33445', avatar:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80', totalFee:92000, paidFee:30000, pendingFee:62000, scholarship:0, status:'Pending', aiDefaulterRisk:'High', riskScore:88, riskFactors:['Delayed past 2 installments','Overdue > 45 days','Unresponsive to SMS alerts'], lastPaymentDate:'2026-04-12', transportRoute:'Route #2 - Model Town' },
+    { id:'STU-1004', name:'Sneha Patel', rollNo:'9A-14', class:'Class 9-A', parentName:'Ramesh Patel', parentEmail:'ramesh.patel@gmail.com', parentPhone:'+91 99887 66554', avatar:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80', totalFee:78000, paidFee:40000, pendingFee:38000, scholarship:10000, status:'Partial', aiDefaulterRisk:'Medium', riskScore:54, riskFactors:['Recent cheque bounce recorded','Partial payment pending'], lastPaymentDate:'2026-06-20', transportRoute:'Route #1 - Civil Lines' },
+    { id:'STU-1005', name:'Kabir Mehta', rollNo:'9A-19', class:'Class 9-A', parentName:'Sunil Mehta', parentEmail:'sunil.mehta@outlook.com', parentPhone:'+91 98450 99887', avatar:'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop&q=80', totalFee:78000, paidFee:78000, pendingFee:0, scholarship:0, status:'Paid', aiDefaulterRisk:'Low', riskScore:2, riskFactors:['Early bird payment habit'], lastPaymentDate:'2026-07-01', transportRoute:'Route #3 - Saket' }
+  ];
+
+  const feeCategories = [
+    { id:'FC-01', name:'Tuition Fee', amount:50000, frequency:'Annual / Installments', description:'Core academic instruction fee' },
+    { id:'FC-02', name:'Transport Fee', amount:12000, frequency:'Term Wise', description:'School bus service per term' },
+    { id:'FC-03', name:'Examination Fee', amount:3000, frequency:'Annual', description:'Board and term exam material fee' },
+    { id:'FC-04', name:'Library & Digital Lab', amount:5000, frequency:'Annual', description:'Access to physical & digital library resources' },
+    { id:'FC-05', name:'Hostel & Mess Fee', amount:45000, frequency:'Term Wise', description:'Boarding and nutritional dining services' },
+    { id:'FC-06', name:'Late Payment Fine', amount:500, frequency:'Per Incident', description:'Penalty for payment past due date' }
+  ];
+
+  const transactions = [
+    { id:'TXN-90812', studentId:'STU-1001', studentName:'Aarav Malhotra', class:'Class 10-A', amount:25000, category:'Tuition Fee (Q2)', method:'UPI', referenceNo:'UPI/98123719238', status:'Success', date:'2026-07-15 11:34 AM', receiptUrl:'#', collectedBy:'Online Portal' },
+    { id:'TXN-90813', studentId:'STU-1002', studentName:'Ananya Deshmukh', class:'Class 10-A', amount:42500, category:'Full Annual Settlement', method:'Bank Transfer', referenceNo:'HDFC/N29183910', status:'Success', date:'2026-07-10 03:15 PM', receiptUrl:'#', collectedBy:'Priya Verma (Accountant)' },
+    { id:'TXN-90814', studentId:'STU-1004', studentName:'Sneha Patel', class:'Class 9-A', amount:20000, category:'Tuition + Transport', method:'Cash', referenceNo:'CASH-REC-4412', status:'Success', date:'2026-07-28 09:45 AM', receiptUrl:'#', collectedBy:'Priya Verma (Accountant)' },
+    { id:'TXN-90815', studentId:'STU-1003', studentName:'Rohan Gupta', class:'Class 10-B', amount:15000, category:'Q1 Partial Fee', method:'Cheque', referenceNo:'CHQ-881920 (ICICI Bank)', status:'Pending Verification', date:'2026-07-27 02:10 PM', receiptUrl:'#', collectedBy:'Priya Verma (Accountant)' }
+  ];
+
+  const cheques = [
+    { id:'CHQ-101', chequeNo:'881920', bankName:'ICICI Bank', studentName:'Rohan Gupta', studentId:'STU-1003', amount:15000, depositDate:'2026-07-27', clearanceDate:'2026-07-30', status:'Pending', remarks:'Awaiting clearance from branch' },
+    { id:'CHQ-102', chequeNo:'441092', bankName:'Axis Bank', studentName:'Sneha Patel', studentId:'STU-1004', amount:10000, depositDate:'2026-06-18', clearanceDate:'2026-06-20', status:'Bounced', remarks:'Insufficient funds (Fine of ₹500 applied)' },
+    { id:'CHQ-103', chequeNo:'112930', bankName:'State Bank of India', studentName:'Kabir Mehta', studentId:'STU-1005', amount:39000, depositDate:'2026-07-01', clearanceDate:'2026-07-03', status:'Cleared', remarks:'Funds successfully realized' }
+  ];
+
+  const users = [
+    { id:'usr_admin', name:'Dr. Rajesh Sharma', email:'admin@smartfee.ai', role:'Admin', avatar:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80', schoolName:'Greenwood International School', designation:'Chief Administrator' },
+    { id:'usr_student', name:'Aarav Malhotra', email:'student@smartfee.ai', role:'Student', avatar:'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80', schoolName:'Greenwood International School', studentId:'STU-1001', grade:'Class 10-A' },
+    { id:'usr_parent', name:'Vikram Malhotra', email:'parent@smartfee.ai', role:'Parent', avatar:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80', schoolName:'Greenwood International School' }
+  ];
+
+  const notifications = [
+    { id:'n1', title:'Payment Received', message:'₹25,000 via UPI for Aarav Malhotra', time:'10m ago', unread:true },
+    { id:'n2', title:'Cheque Clearance Due', message:'Cheque #881920 (ICICI Bank) due for verification today', time:'1h ago', unread:true },
+    { id:'n3', title:'Defaulter Alert', message:'Rohan Gupta overdue by > 45 days', time:'3h ago', unread:false }
+  ];
+
+  const allCollections = {
+    students, feeCategories, transactions, cheques, users, notifications
+  };
+
+  const logEl = document.getElementById('log');
+  function log(msg, type='info') {
+    const span = document.createElement('div');
+    span.className = type;
+    span.textContent = msg;
+    logEl.appendChild(span);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  window.runSeed = async function() {
+    const btn = document.getElementById('seedBtn');
+    btn.disabled = true;
+    btn.textContent = 'Seeding...';
+    logEl.innerHTML = '';
+    log('🔥 Connecting to Firebase project: school-ba3ce...', 'info');
+
+    let totalSuccess = 0;
+    let totalError = 0;
+
+    for (const [colName, items] of Object.entries(allCollections)) {
+      log(`\n📁 Writing collection: "${colName}" (${items.length} docs)...`, 'info');
+      for (const item of items) {
+        try {
+          await setDoc(doc(db, colName, item.id), item);
+          log(`  ✅ ${item.id} — "${item.name || item.title || item.id}" saved`, 'ok');
+          totalSuccess++;
+        } catch (err) {
+          log(`  ❌ ${item.id} FAILED: ${err.message}`, 'err');
+          totalError++;
+        }
+      }
+    }
+
+    log(`\n========================================`, 'info');
+    if (totalError === 0) {
+      log(`🎉 ALL ${totalSuccess} DOCUMENTS WRITTEN SUCCESSFULLY TO FIRESTORE!`, 'done');
+      log(`Open your Firebase Console to verify:`, 'info');
+      log(`https://console.firebase.google.com/project/school-ba3ce/firestore/data`, 'ok');
+    } else {
+      log(`⚠️ Done: ${totalSuccess} succeeded, ${totalError} failed.`, 'err');
+    }
+
+    btn.textContent = 'Seed All Data to Firebase';
+    btn.disabled = false;
+  };
+</script>
+</body>
+</html>

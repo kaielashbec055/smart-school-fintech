@@ -59,7 +59,7 @@ export default function Login() {
     setErrorMsg('');
 
     try {
-      await login(email, password, selectedRole);
+      await login(email, password, selectedRole, useFirebase);
       // Route based on role
       if (selectedRole === 'Admin') {
         navigate('/admin/dashboard');

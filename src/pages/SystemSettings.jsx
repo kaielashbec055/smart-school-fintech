@@ -10,11 +10,14 @@ import {
   Users, 
   Check, 
   Key,
-  Globe
+  Globe,
+  Database,
+  CloudUpload,
+  Loader2
 } from 'lucide-react';
 
 export default function SystemSettings() {
-  const { user, login } = useAuth();
+  const { user, login, seedAllDummyDataToFirestore, isSeeding } = useAuth();
 
   const [schoolName, setSchoolName] = useState('Greenwood International School');
   const [academicYear, setAcademicYear] = useState('2026-2027');
@@ -22,6 +25,7 @@ export default function SystemSettings() {
   const [graceDays, setGraceDays] = useState(7);
   const [chequeBouncePenalty, setChequeBouncePenalty] = useState(500);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [seedBannerMsg, setSeedBannerMsg] = useState('');
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -31,6 +35,14 @@ export default function SystemSettings() {
 
   const handleSwitchPersona = (role) => {
     login(`${role.toLowerCase()}@greenwood.edu`, 'password123', role);
+  };
+
+  const handleSeedDatabase = async () => {
+    const res = await seedAllDummyDataToFirestore();
+    if (res.success) {
+      setSeedBannerMsg('All dummy dataset successfully written to your Firebase Firestore database!');
+      setTimeout(() => setSeedBannerMsg(''), 5000);
+    }
   };
 
   return (
@@ -46,10 +58,30 @@ export default function SystemSettings() {
             System Settings & Controls
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Configure academic terms, late fee grace periods, fine rules, and switch role test personas.
+            Configure academic terms, late fee grace periods, fine rules, and Firebase database seeding.
           </p>
         </div>
+
+        <button
+          onClick={handleSeedDatabase}
+          disabled={isSeeding}
+          className="px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 shadow-lg shadow-emerald-500/20 flex items-center gap-2 transition-all"
+        >
+          {isSeeding ? (
+            <Loader2 className="w-4 h-4 animate-spin text-white" />
+          ) : (
+            <CloudUpload className="w-4 h-4 text-emerald-300" />
+          )}
+          <span>{isSeeding ? 'Writing to Firebase...' : 'Seed All Dummy Data to Firebase'}</span>
+        </button>
       </div>
+
+      {seedBannerMsg && (
+        <div className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-2">
+          <Check className="w-4 h-4 text-emerald-400" />
+          <span>{seedBannerMsg}</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Settings Form */}
@@ -126,30 +158,31 @@ export default function SystemSettings() {
               </div>
             </div>
 
-            {/* Payment Gateway Credentials */}
+            {/* Firebase Database Credentials */}
             <div className="space-y-4">
               <h3 className="font-extrabold text-base text-white font-outfit flex items-center gap-2 border-b border-slate-800 pb-2">
-                <Key className="w-5 h-5 text-indigo-400" />
-                <span>Payment Gateway Integration</span>
+                <Database className="w-5 h-5 text-indigo-400" />
+                <span>Firebase Cloud Database Credentials</span>
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div className="space-y-1">
-                  <label className="text-slate-300 font-semibold">Gateway Merchant ID</label>
+                  <label className="text-slate-300 font-semibold">Project ID</label>
                   <input
                     type="text"
-                    defaultValue="MID_GW_881920391"
-                    className="glass-input w-full p-2.5 rounded-xl font-mono text-slate-400"
+                    defaultValue="school-ba3ce"
+                    className="glass-input w-full p-2.5 rounded-xl font-mono text-emerald-400"
                     disabled
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-slate-300 font-semibold">UPI Virtual Payment Address</label>
+                  <label className="text-slate-300 font-semibold">Auth Domain</label>
                   <input
                     type="text"
-                    defaultValue="greenwood@icici"
+                    defaultValue="school-ba3ce.firebaseapp.com"
                     className="glass-input w-full p-2.5 rounded-xl font-mono text-cyan-300"
+                    disabled
                   />
                 </div>
               </div>
